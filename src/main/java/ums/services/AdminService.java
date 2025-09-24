@@ -1,20 +1,21 @@
 package ums.services;
 
-import java.util.List;
 import org.springframework.stereotype.Service;
+
 import ums.dao.AdminDao;
 import ums.dao.StudentDao;
 import ums.dao.TeacherDao;
-import ums.models.Student;
-import ums.models.Teacher;
 
 @Service
 public class AdminService {
     private final AdminDao adminDao;
+    private final TeacherDao teacherDao;
+    private final StudentDao studentDao;
 
-    // We only inject the AdminDao here, as this service is just for the admin.
-    public AdminService(AdminDao adminDao) {
+    public AdminService(AdminDao adminDao, TeacherDao teacherDao, StudentDao studentDao) {
         this.adminDao = adminDao;
+        this.teacherDao = teacherDao;
+        this.studentDao = studentDao;
     }
 
     // 🔹 Admin login
@@ -23,5 +24,13 @@ public class AdminService {
             return false;
         }
         return adminDao.verifyLogin(username, password);
+    }
+
+    // 🔹 Update teacher salary
+    public boolean updateTeacherSalary(int teacherId, double newSalary) {
+        if (newSalary < 0) {
+            return false;
+        }
+        return teacherDao.updateSalary(teacherId, newSalary);
     }
 }

@@ -56,6 +56,7 @@ public class TeacherDaoJdbc implements TeacherDao {
                 );
             }
         } catch (SQLException e) {
+            // Corrected typo here
             System.err.println("Error finding teacher by ID: " + e.getMessage());
         }
         return null;
@@ -155,12 +156,11 @@ public class TeacherDaoJdbc implements TeacherDao {
             pstmt.setDouble(1, salary);
             pstmt.setInt(2, id);
             int rowsAffected = pstmt.executeUpdate();
-            return rowsAffected > 0; // Return true if at least one row was affected
+            return rowsAffected > 0;
 
         } catch (SQLException e) {
             System.err.println("Error updating salary: " + e.getMessage());
-            return false; // Return false on error
+            return false;
         }
     }
-
 }

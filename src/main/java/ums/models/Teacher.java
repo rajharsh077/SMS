@@ -1,12 +1,11 @@
 package ums.models;
 
-
 public class Teacher {
     private int id;
     private String name;
     private String subject;
     private double salary;
-    private String password; // Added password field
+    private String password;
 
     public Teacher(int id, String name, String subject, double salary, String password) {
         this.id = id;
@@ -33,7 +32,8 @@ public class Teacher {
         return salary;
     }
 
- public void setSalary(double salary) {
+    // This is the corrected setter method for salary
+    public void setSalary(double salary) {
         this.salary = salary;
     }
 

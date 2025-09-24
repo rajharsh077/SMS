@@ -56,8 +56,13 @@ public class TeacherService {
         if (id <= 0 || salary <= 0) {
             return false;
         }
+        // Check if the teacher exists before attempting the update
+        if (teacherDao.findById(id) == null) {
+            return false;
+        }
         return teacherDao.updateSalary(id, salary);
     }
+
 
     public String getReport(int id) {
         return teacherDao.getReport(id);
