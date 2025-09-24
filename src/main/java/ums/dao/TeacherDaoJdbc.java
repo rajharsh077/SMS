@@ -141,7 +141,7 @@ public class TeacherDaoJdbc implements TeacherDao {
     public String getReport(int id) {
         Teacher t = findById(id);
         if (t != null) {
-            return "Teacher Report: ID=" + t.getId() + ", Name=" + t.getName() + ", Subject=" + t.getSubject();
+            return "Teacher Report: ID=" + t.getId() + ", Name=" + t.getName() + ", Subject=" + t.getSubject() + ", Salary=" + t.getSalary();
         }
         return "Teacher not found.";
     }

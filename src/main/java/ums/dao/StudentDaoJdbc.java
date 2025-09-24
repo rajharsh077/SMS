@@ -124,7 +124,7 @@ public class StudentDaoJdbc implements StudentDao {
     public String getReport(int id) {
         Student s = findById(id);
         if (s != null) {
-            return "Student Report: ID=" + s.getId() + ", Name=" + s.getName() + ", Grade=" + s.getGrade();
+            return "Student Report: ID=" + s.getId() + ", Name=" + s.getName() + ", Course=" + s.getCourse() + ", Grade=" + s.getGrade();
         }
         return "Student not found.";
     }
