@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard</title>
+    <style>
+        /* General Body & Layout */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 1000px;
+            margin-bottom: 20px;
+        }
+
+        .header-section h1 {
+            margin: 0;
+            text-align: left;
+        }
+
+        .card {
+            background-color: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        /* Typography & Colors */
+        h1 {
+            color: #1a237e;
+            font-size: 2.5rem;
+            text-align: center;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: #1a73e8;
+            font-size: 1.5rem;
+            margin-top: 0;
+            border-bottom: 2px solid #e0e6ec;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .detail-item strong {
+            color: #1a73e8;
+        }
+
+        /* Forms */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #1a73e8;
+        }
+
+        /* Buttons */
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .button-primary {
+            background-color: #1a73e8;
+            color: white;
+        }
+
+        .button-primary:hover {
+            background-color: #0f62d6;
+        }
+
+        .button-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .button-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        /* Report Section */
+        pre {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            border: 1px solid #e0e6ec;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+<div class="header-section">
+    <h1>Teacher Dashboard</h1>
+    <button onclick="logout()" class="button-secondary">Logout</button>
+</div>
+
+<div class="dashboard-container">
+
+    <div class="card">
+        <h2>My Details</h2>
+        <div id="teacherDetails">
+            <p>Loading details...</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Update Student Marks</h2>
+        <form id="updateMarksForm">
+            <label for="studentId">Student ID:</label>
+            <input type="number" id="studentId" required>
+            <label for="newGrade">New Grade:</label>
+            <input type="number" id="newGrade" step="0.1" required>
+            <button type="submit" class="button-primary">Update Marks</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>View Student Report</h2>
+        <form id="viewReportForm">
+            <label for="reportStudentId">Student ID:</label>
+            <input type="number" id="reportStudentId" required>
+            <button type="submit" class="button-secondary">View Report</button>
+        </form>
+        <pre id="studentReportResult" style="margin-top: 15px;"></pre>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const API_BASE = window.location.origin;
+
+        // Get teacher ID from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const teacherId = urlParams.get('id');
+
+        // --- Logout Function ---
+        window.logout = () => {
+            window.location.href = '/';
+        };
+
+        // --- Fetch and Display Teacher's Own Details ---
+        const fetchTeacherDetails = async () => {
+            const detailsContainer = document.getElementById('teacherDetails');
+            if (!teacherId) {
+                detailsContainer.innerHTML = '<p>Error: Teacher ID not found.</p>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/api/teacher/${teacherId}`);
+                if (!response.ok) {
+                    detailsContainer.innerHTML = '<p>Error: Could not load details.</p>';
+                    return;
+                }
+                const teacher = await response.json();
+                detailsContainer.innerHTML = `
+                        <p class="detail-item"><strong>ID:</strong> ${teacher.id}</p>
+                        <p class="detail-item"><strong>Name:</strong> ${teacher.name}</p>
+                        <p class="detail-item"><strong>Subject:</strong> ${teacher.subject}</p>
+                        <p class="detail-item"><strong>Salary:</strong> ${teacher.salary}</p>
+                    `;
+            } catch (error) {
+                detailsContainer.innerHTML = '<p>An error occurred.</p>';
+                console.error('Error fetching teacher details:', error);
+            }
+        };
+
+        // --- Update Student Marks ---
+        document.getElementById('updateMarksForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const studentId = document.getElementById('studentId').value;
+            const newGrade = document.getElementById('newGrade').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/api/teacher/student/${studentId}/marks?grade=${newGrade}`, {
+                    method: 'PUT'
+                });
+                if (response.ok) {
+                    alert('Student marks updated successfully!');
+                } else {
+                    const error = await response.text();
+                    alert(`Error: ${error}`);
+                }
+            } catch (error) {
+                alert('An error occurred. Please try again.');
+            }
+        });
+
+        // --- View Student Report ---
+        document.getElementById('viewReportForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const studentId = document.getElementById('reportStudentId').value;
+            const resultElement = document.getElementById('studentReportResult');
+            resultElement.textContent = 'Fetching report...';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/teacher/student/report/${studentId}`);
+                const report = await response.text(); // This line now gets the formatted string
+                resultElement.textContent = report;
+            } catch (error) {
+                resultElement.textContent = 'Error fetching report.';
+                console.error('Error fetching student report:', error);
+            }
+        });
+
+        // Initial data fetch
+        if (teacherId) {
+            fetchTeacherDetails();
+        } else {
+            window.location.href = '/login'; // Redirect to login if ID is missing
+        }
+    });
+</script>
+</body>
+</html>

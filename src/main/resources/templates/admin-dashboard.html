@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        /* General Body & Layout */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .card {
+            background-color: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        /* Typography & Colors */
+        h1 {
+            color: #1a237e;
+            font-size: 2.5rem;
+            text-align: center;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        /* New Header with Logout button */
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 1200px;
+            margin-bottom: 20px;
+        }
+
+        .header-section h1 {
+            margin: 0;
+            text-align: left;
+        }
+
+        h2 {
+            color: #1a73e8;
+            font-size: 1.5rem;
+            margin-top: 0;
+            border-bottom: 2px solid #e0e6ec;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* Forms */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #1a73e8;
+        }
+
+        /* New Styles for Report Section */
+        .report-section, .salary-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e6ec;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .button-primary {
+            background-color: #1a73e8;
+            color: white;
+        }
+
+        .button-primary:hover {
+            background-color: #0f62d6;
+        }
+
+        .button-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .button-danger:hover {
+            background-color: #c82333;
+        }
+
+        .button-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .button-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .button-info {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .button-info:hover {
+            background-color: #138496;
+        }
+
+        /* Tables */
+        .table-container {
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e6ec;
+        }
+
+        thead {
+            background-color: #f8f9fa;
+        }
+
+        tr:hover {
+            background-color: #f0f4f8;
+        }
+    </style>
+</head>
+<body>
+<div class="header-section">
+    <h1>Admin Dashboard</h1>
+    <button onclick="logout()" class="button-secondary">Logout</button>
+</div>
+<div class="dashboard-container">
+
+    <div class="card">
+        <h2>Manage Students</h2>
+
+        <form id="addStudentForm">
+            <label for="studentId">ID:</label>
+            <input type="number" id="studentId" required>
+            <label for="studentName">Name:</label>
+            <input type="text" id="studentName" required>
+            <label for="studentCourse">Course:</label>
+            <input type="text" id="studentCourse" required>
+            <label for="studentGrade">Grade:</label>
+            <input type="number" id="studentGrade" step="0.1" required>
+            <label for="studentPassword">Password:</label>
+            <input type="text" id="studentPassword" required>
+            <button type="submit" class="button-primary">Add Student</button>
+        </form>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Course</th>
+                    <th>Grade</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody id="studentsTableBody">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="report-section">
+            <h3>View Student Report</h3>
+            <label for="studentReportId">Student ID:</label>
+            <input type="number" id="studentReportId" required>
+            <button onclick="viewStudentReport()" class="button-secondary">View Report</button>
+            <pre id="studentReportResult" style="margin-top:10px; padding:10px; background-color:#f8f9fa; border-radius:8px;"></pre>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Manage Teachers</h2>
+
+        <form id="addTeacherForm">
+            <label for="teacherId">ID:</label>
+            <input type="number" id="teacherId" required>
+            <label for="teacherName">Name:</label>
+            <input type="text" id="teacherName" required>
+            <label for="teacherSubject">Subject:</label>
+            <input type="text" id="teacherSubject" required>
+            <label for="teacherSalary">Salary:</label>
+            <input type="number" id="teacherSalary" step="0.01" required>
+            <label for="teacherPassword">Password:</label>
+            <input type="text" id="teacherPassword" required>
+            <button type="submit" class="button-primary">Add Teacher</button>
+        </form>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Subject</th>
+                    <th>Salary</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody id="teachersTableBody">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="salary-section">
+            <h3>Update Teacher Salary</h3>
+            <form id="updateSalaryForm">
+                <label for="updateSalaryId">Teacher ID:</label>
+                <input type="number" id="updateSalaryId" required>
+                <label for="newSalary">New Salary:</label>
+                <input type="number" id="newSalary" step="0.01" required>
+                <button type="submit" class="button-info">Update Salary</button>
+            </form>
+        </div>
+
+        <div class="report-section">
+            <h3>View Teacher Report</h3>
+            <label for="teacherReportId">Teacher ID:</label>
+            <input type="number" id="teacherReportId" required>
+            <button onclick="viewTeacherReport()" class="button-secondary">View Report</button>
+            <pre id="teacherReportResult" style="margin-top:10px; padding:10px; background-color:#f8f9fa; border-radius:8px;"></pre>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Inside your admin-dashboard.html <script> tag
+
+    // --- Update Teacher Salary ---
+    document.getElementById('updateSalaryForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('updateSalaryId').value;
+        const salary = document.getElementById('newSalary').value;
+
+        try {
+            const response = await fetch(`${API_BASE}/api/admin/teachers/salary/${id}?salary=${salary}`, {
+                method: 'PUT'
+            });
+            if (response.ok) {
+                alert('Salary updated successfully!');
+                fetchTeachers();
+            } else {
+                const error = await response.text();
+                alert(`Error: ${error}`);
+            }
+        } catch (error) {
+            alert('An error occurred. Please try again.');
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+        const API_BASE = window.location.origin;
+
+        // --- Logout Function ---
+        window.logout = () => {
+            window.location.href = '/';
+        };
+
+        // --- Fetch and Display Students ---
+        const fetchStudents = async () => {
+            const studentsTableBody = document.getElementById('studentsTableBody');
+            studentsTableBody.innerHTML = '<tr><td colspan="5">Loading...</td></tr>';
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/students`);
+                const students = await response.json();
+
+                studentsTableBody.innerHTML = '';
+                students.forEach(student => {
+                    const row = `
+                            <tr>
+                                <td>${student.id}</td>
+                                <td>${student.name}</td>
+                                <td>${student.course}</td>
+                                <td>${student.grade}</td>
+                                <td class="action-buttons">
+                                    <button onclick="deleteStudent(${student.id})" class="button-danger">Delete</button>
+                                </td>
+                            </tr>
+                        `;
+                    studentsTableBody.innerHTML += row;
+                });
+            } catch (error) {
+                studentsTableBody.innerHTML = '<tr><td colspan="5">Error loading students.</td></tr>';
+                console.error('Error fetching students:', error);
+            }
+        };
+
+        // --- Add Student ---
+        document.getElementById('addStudentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const student = {
+                id: document.getElementById('studentId').value,
+                name: document.getElementById('studentName').value,
+                course: document.getElementById('studentCourse').value,
+                grade: document.getElementById('studentGrade').value,
+                password: document.getElementById('studentPassword').value
+            };
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/students`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(student)
+                });
+                if (response.ok) {
+                    alert('Student added successfully!');
+                    fetchStudents();
+                } else {
+                    const error = await response.text();
+                    alert(`Error: ${error}`);
+                }
+            } catch (error) {
+                alert('An error occurred. Please try again.');
+            }
+        });
+
+        // --- Delete Student ---
+        window.deleteStudent = async (id) => {
+            if (!confirm('Are you sure you want to delete this student?')) return;
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/students/${id}`, {
+                    method: 'DELETE'
+                });
+                if (response.ok) {
+                    alert('Student deleted successfully!');
+                    fetchStudents();
+                } else {
+                    const error = await response.text();
+                    alert(`Error: ${error}`);
+                }
+            } catch (error) {
+                alert('An error occurred during deletion.');
+            }
+        };
+
+        // --- View Student Report ---
+        window.viewStudentReport = async () => {
+            const id = document.getElementById('studentReportId').value;
+            const resultElement = document.getElementById('studentReportResult');
+            resultElement.textContent = 'Fetching report...';
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/students/report/${id}`);
+                const report = await response.text();
+                resultElement.textContent = report;
+            } catch (error) {
+                resultElement.textContent = 'Error fetching report.';
+                console.error('Error fetching student report:', error);
+            }
+        };
+
+        // --- Fetch and Display Teachers ---
+        const fetchTeachers = async () => {
+            const teachersTableBody = document.getElementById('teachersTableBody');
+            teachersTableBody.innerHTML = '<tr><td colspan="5">Loading...</td></tr>';
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/teachers`);
+                const teachers = await response.json();
+
+                teachersTableBody.innerHTML = '';
+                teachers.forEach(teacher => {
+                    const row = `
+                        <tr>
+                            <td>${teacher.id}</td>
+                            <td>${teacher.name}</td>
+                            <td>${teacher.subject}</td>
+                            <td>${teacher.salary}</td>
+                            <td class="action-buttons">
+                                <button onclick="deleteTeacher(${teacher.id})" class="button-danger">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                    teachersTableBody.innerHTML += row;
+                });
+            } catch (error) {
+                teachersTableBody.innerHTML = '<tr><td colspan="5">Error loading teachers.</td></tr>';
+                console.error('Error fetching teachers:', error);
+            }
+        };
+
+        // --- Add Teacher ---
+        document.getElementById('addTeacherForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const teacher = {
+                id: document.getElementById('teacherId').value,
+                name: document.getElementById('teacherName').value,
+                subject: document.getElementById('teacherSubject').value,
+                salary: document.getElementById('teacherSalary').value,
+                password: document.getElementById('teacherPassword').value
+            };
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/teachers`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(teacher)
+                });
+                if (response.ok) {
+                    alert('Teacher added successfully!');
+                    fetchTeachers();
+                } else {
+                    const error = await response.text();
+                    alert(`Error: ${error}`);
+                }
+            } catch (error) {
+                alert('An error occurred. Please try again.');
+            }
+        });
+
+        // --- Delete Teacher ---
+        window.deleteTeacher = async (id) => {
+            if (!confirm('Are you sure you want to delete this teacher?')) return;
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/teachers/${id}`, {
+                    method: 'DELETE'
+                });
+                if (response.ok) {
+                    alert('Teacher deleted successfully!');
+                    fetchTeachers();
+                } else {
+                    const error = await response.text();
+                    alert(`Error: ${error}`);
+                }
+            } catch (error) {
+                alert('An error occurred during deletion.');
+            }
+        };
+
+        // --- View Teacher Report ---
+        window.viewTeacherReport = async () => {
+            const id = document.getElementById('teacherReportId').value;
+            const resultElement = document.getElementById('teacherReportResult');
+            resultElement.textContent = 'Fetching report...';
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/teachers/report/${id}`);
+                const report = await response.text();
+                resultElement.textContent = report;
+            } catch (error) {
+                resultElement.textContent = 'Error fetching report.';
+                console.error('Error fetching teacher report:', error);
+            }
+        };
+
+        // --- Initial data fetch ---
+        fetchStudents();
+        fetchTeachers();
+    });
+</script>
+</body>
+</html>

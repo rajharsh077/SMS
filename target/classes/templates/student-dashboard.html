@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <style>
+        /* General Body & Layout */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 800px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 20px;
+        }
+
+        .header-section h1 {
+            margin: 0;
+            text-align: left;
+        }
+
+        .card {
+            background-color: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        /* Typography & Colors */
+        h1 {
+            color: #1a237e;
+            font-size: 2.5rem;
+            text-align: center;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: #1a73e8;
+            font-size: 1.5rem;
+            margin-top: 0;
+            border-bottom: 2px solid #e0e6ec;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .detail-item strong {
+            color: #1a73e8;
+        }
+
+        .marks-section {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e6ec;
+        }
+
+        /* Buttons */
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .button-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .button-secondary:hover {
+            background-color: #5a6268;
+        }
+    </style>
+</head>
+<body>
+<div class="header-section">
+    <h1>Student Dashboard</h1>
+    <button onclick="logout()" class="button-secondary">Logout</button>
+</div>
+
+<div class="dashboard-container">
+
+    <div class="card">
+        <h2>My Details</h2>
+        <div id="studentDetails">
+            <p>Loading details...</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>My Marks</h2>
+        <div id="studentMarks">
+            <p>Loading marks...</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const API_BASE = window.location.origin;
+
+        // Get student ID from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const studentId = urlParams.get('id');
+
+        // --- Logout Function ---
+        window.logout = () => {
+            window.location.href = '/';
+        };
+
+        // --- Fetch and Display Student Details ---
+        const fetchStudentDetails = async () => {
+            const detailsContainer = document.getElementById('studentDetails');
+            const marksContainer = document.getElementById('studentMarks');
+
+            if (!studentId) {
+                detailsContainer.innerHTML = '<p>Error: Student ID not found.</p>';
+                marksContainer.innerHTML = '<p>Error: Student ID not found.</p>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/api/student/${studentId}`);
+                if (!response.ok) {
+                    detailsContainer.innerHTML = '<p>Error: Could not load details.</p>';
+                    marksContainer.innerHTML = '<p>Error: Could not load marks.</p>';
+                    return;
+                }
+                const student = await response.json();
+
+                detailsContainer.innerHTML = `
+                        <p class="detail-item"><strong>ID:</strong> ${student.id}</p>
+                        <p class="detail-item"><strong>Name:</strong> ${student.name}</p>
+                        <p class="detail-item"><strong>Course:</strong> ${student.course}</p>
+                    `;
+
+                marksContainer.innerHTML = `<p class="marks-section"><strong>Marks:</strong> ${student.grade}</p>`;
+
+            } catch (error) {
+                detailsContainer.innerHTML = '<p>An error occurred.</p>';
+                marksContainer.innerHTML = '<p>An error occurred.</p>';
+                console.error('Error fetching student details:', error);
+            }
+        };
+
+        // Initial data fetch
+        if (studentId) {
+            fetchStudentDetails();
+        } else {
+            window.location.href = '/login'; // Redirect to login if ID is missing
+        }
+    });
+</script>
+</body>
+</html>
